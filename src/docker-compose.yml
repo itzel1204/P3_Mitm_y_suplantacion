@@ -1,0 +1,50 @@
+services:
+  p3_victim:
+    image: alpine
+    container_name: p3_victim
+    command: sh -c "apk add --no-cache curl iputils && sleep infinity"
+    networks:
+      internal_net:
+        ipv4_address: 172.30.0.10
+
+  p3_attacker:
+    image: kalilinux/kali-rolling
+    container_name: p3_attacker
+    stdin_open: true
+    tty: true
+    privileged: true
+    command: sh -c "apt update && apt install -y bettercap && sleep infinity"
+    networks:
+      internal_net:
+        ipv4_address: 172.30.0.20
+
+  p3_router:
+    image: alpine
+    container_name: p3_router
+    command: sh -c "sleep infinity"
+    privileged: true
+    networks:
+      internal_net:
+        ipv4_address: 172.30.0.2
+
+  p3_webserver:
+    image: nginx
+    container_name: p3_webserver
+    networks:
+      internal_net:
+        ipv4_address: 172.30.0.30
+
+  p3_dns_resolver:
+    image: alpine
+    container_name: p3_dns_resolver
+    command: sh -c "sleep infinity"
+    networks:
+      internal_net:
+        ipv4_address: 172.30.0.53
+
+networks:
+  internal_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
